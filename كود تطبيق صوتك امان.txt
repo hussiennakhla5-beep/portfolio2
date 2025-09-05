@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>احكي</title>
+  <style>
+    body {
+      margin:0; font-family:Tahoma, sans-serif;
+      background:#f2f2f2; color:#222;
+      display:flex; flex-direction:column; height:100vh;
+    }
+    header {
+      background:#4a90e2; color:white; padding:12px;
+      text-align:center; font-size:22px; font-weight:bold;
+      position:relative;
+    }
+    .dark header { background:#222; color:#eee; }
+    #themeToggle {
+      position:absolute; left:12px; top:12px;
+      width:36px; height:36px; border-radius:50%;
+      background:#fff; display:flex; align-items:center; justify-content:center;
+      cursor:pointer; font-size:18px;
+    }
+    .dark #themeToggle { background:#444; color:#fff; }
+    #backBtn {
+      position:absolute; right:12px; top:12px;
+      width:36px; height:36px; border-radius:50%;
+      background:#fff; display:flex; align-items:center; justify-content:center;
+      cursor:pointer; font-size:18px; display:none;
+    }
+    .dark #backBtn { background:#444; color:#fff; }
+    main { flex:1; overflow:auto; padding:15px; }
+    .page { display:none; }
+    input, textarea, select {
+      width:100%; padding:10px; margin:8px 0;
+      border:1px solid #ccc; border-radius:8px; font-size:15px;
+    }
+    button {
+      padding:10px 20px; border:none; border-radius:8px;
+      background:#4a90e2; color:white; cursor:pointer; font-size:15px;
+      margin:5px 0;
+    }
+    .dark { background:#121212; color:#eee; }
+    .dark input, .dark textarea, .dark select { background:#333; color:#eee; border:1px solid #555; }
+    .dark button { background:#0066cc; }
+    footer {
+      display:flex; justify-content:space-around; padding:10px;
+      background:#fff; border-top:1px solid #ccc;
+    }
+    .dark footer { background:#1e1e1e; border-color:#444; }
+    .complaint-card {
+      background:#fff; padding:10px; margin:10px 0; border-radius:10px; box-shadow:0 2px 5px rgba(0,0,0,0.1);
+    }
+    .dark .complaint-card { background:#2a2a2a; }
+    .response-box {
+      background:#e6ffe6; border:1px solid #99dd99;
+      border-radius:8px; padding:6px; margin-top:6px;
+      color:#006600; font-weight:bold;
+    }
+    .dark .response-box {
+      background:#1f3321; border:1px solid #339933; color:#b6ffb6;
+    }
+    .login-page {
+      display:none; text-align:center; padding:30px; background:#1c1c1c; color:white; height:100%;
+    }
+    .login-page input {
+      width:70%; padding:12px; border:none; border-radius:12px; font-size:16px; margin-bottom:20px;
+    }
+    .login-page button {
+      padding:12px 24px; background:#4a90e2; color:white; border:none; border-radius:12px; font-size:16px; cursor:pointer;
+    }
+    .error { color:#ff5555; margin-top:10px; display:none; }
+    #copyBox { margin-top:10px; display:none; font-weight:bold; }
+    #copyBox button {
+      margin-right:10px; background:#008CBA;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    احكي
+    <div id="themeToggle">🌙</div>
+    <div id="backBtn">🔙</div>
+  </header>
+  <main>
+    <!-- الصفحة الرئيسية -->
+    <div id="homePage" class="page" style="display:block; text-align:center; margin-top:40px;">
+      <h2>أهلاً بك</h2>
+      <p>اختر القسم من الأسفل</p>
+    </div>
+
+    <!-- إرسال شكوى -->
+    <div id="sendPage" class="page">
+      <h3>إرسال شكوى</h3>
+      <input id="name" placeholder="الاسم">
+      <input id="phone" placeholder="الهاتف">
+      <select id="gender">
+        <option value="ذكر">ذكر</option>
+        <option value="أنثى">أنثى</option>
+      </select>
+      <textarea id="details" placeholder="تفاصيل الشكوى"></textarea>
+      <button onclick="submitComplaint()">إرسال</button>
+      <p id="successMsg" style="color:green; display:none;">✅ تم إرسال الشكوى بنجاح</p>
+      <div id="copyBox">
+        كود التتبع: <span id="trackCodeDisplay"></span>
+        <button onclick="copyCode()">نسخ</button>
+      </div>
+    </div>
+
+    <!-- تتبع شكوى -->
+    <div id="trackPage" class="page">
+      <h3>تتبع شكوى</h3>
+      <input id="trackCode" placeholder="أدخل كود التتبع">
+      <button onclick="trackComplaint()">تتبع</button>
+      <div id="trackResult"></div>
+    </div>
+
+    <!-- واجهة كلمة سر الشكاوي -->
+    <div id="complaintsLogin" class="login-page">
+      <div style="font-size:60px; margin-bottom:20px;">🔒</div>
+      <h2>دخول الشكاوي</h2>
+      <input type="password" id="complaintsPass" placeholder="أدخل كلمة السر">
+      <br>
+      <button onclick="checkComplaintsPass()">دخول</button>
+      <p id="complaintsError" class="error">كلمة السر غير صحيحة ❌</p>
+    </div>
+
+    <!-- صفحة الشكاوي -->
+    <div id="complaintsPage" class="page">
+      <h3>الشكاوي</h3>
+      <div id="complaintsList"></div>
+    </div>
+
+    <!-- واجهة كلمة سر المدير -->
+    <div id="adminLoginPage" class="login-page">
+      <div style="font-size:60px; margin-bottom:20px;">🔒</div>
+      <h2>دخول المدير</h2>
+      <input type="password" id="adminPassword" placeholder="أدخل كلمة السر">
+      <br>
+      <button onclick="checkAdminPassword()">دخول</button>
+      <p id="adminError" class="error">كلمة السر غير صحيحة ❌</p>
+    </div>
+
+    <!-- صفحة المدير -->
+    <div id="adminPage" class="page">
+      <h3>لوحة المدير</h3>
+      <div id="adminList"></div>
+    </div>
+  </main>
+
+  <footer>
+    <button onclick="showPage('sendPage')">إرسال</button>
+    <button onclick="showPage('trackPage')">تتبع</button>
+    <button onclick="showComplaintsLogin()">شكاوي</button>
+    <button onclick="showAdminLogin()">مدير</button>
+  </footer>
+
+  <script>
+    let complaints = JSON.parse(localStorage.getItem("complaints")||"[]");
+    let lastCode = "";
+
+    function showPage(id){
+      document.querySelectorAll('.page,.login-page').forEach(p=>p.style.display='none');
+      document.getElementById(id).style.display='block';
+      document.getElementById("backBtn").style.display = (id!=="homePage") ? "flex" : "none";
+      if(id==="complaintsPage") renderComplaints();
+      if(id==="adminPage") renderAdmin();
+    }
+
+    function submitComplaint(){
+      let name=document.getElementById("name").value.trim();
+      let phone=document.getElementById("phone").value.trim();
+      let gender=document.getElementById("gender").value;
+      let details=document.getElementById("details").value.trim();
+      if(!name||!phone||!details) return alert("الرجاء تعبئة جميع الحقول");
+      let code=Math.random().toString(36).substr(2,6).toUpperCase();
+      complaints.push({name,phone,gender,details,code,response:"لا يوجد رد حتى الآن"});
+      localStorage.setItem("complaints",JSON.stringify(complaints));
+      lastCode = code;
+      document.getElementById("successMsg").style.display="block";
+      document.getElementById("copyBox").style.display="block";
+      document.getElementById("trackCodeDisplay").textContent=code;
+      document.getElementById("name").value="";
+      document.getElementById("phone").value="";
+      document.getElementById("details").value="";
+    }
+
+    function copyCode(){
+      navigator.clipboard.writeText(lastCode).then(()=>{
+        alert("📋 تم نسخ الكود");
+      });
+    }
+
+    function trackComplaint(){
+      let code=document.getElementById("trackCode").value.trim();
+      let c=complaints.find(c=>c.code===code);
+      let res=document.getElementById("trackResult");
+      if(c){
+        res.innerHTML=`<div class='complaint-card'>
+          <p><b>الاسم:</b> ${c.name}</p>
+          <p><b>الهاتف:</b> ${c.phone}</p>
+          <p><b>الجنس:</b> ${c.gender}</p>
+          <p><b>الشكوى:</b> ${c.details}</p>
+          <div class='response-box'>${c.response}</div>
+        </div>`;
+      } else res.innerHTML="<p>❌ لم يتم العثور على شكوى بهذا الكود</p>";
+    }
+
+    function renderComplaints(){
+      let list=document.getElementById("complaintsList");
+      list.innerHTML=complaints.map(c=>`<div class='complaint-card'>
+        <p><b>الاسم:</b> ${c.name}</p>
+        <p><b>الهاتف:</b> ${c.phone}</p>
+        <p><b>الجنس:</b> ${c.gender}</p>
+        <p><b>الشكوى:</b> ${c.details}</p>
+        <div class='response-box'>${c.response}</div>
+      </div>`).join("");
+    }
+
+    function renderAdmin(){
+      let list=document.getElementById("adminList");
+      list.innerHTML=complaints.map((c,i)=>`<div class='complaint-card'>
+        <p><b>الاسم:</b> ${c.name}</p>
+        <p><b>الهاتف:</b> ${c.phone}</p>
+        <p><b>الجنس:</b> ${c.gender}</p>
+        <p><b>الشكوى:</b> ${c.details}</p>
+        <div class='response-box'>${c.response}</div>
+        <textarea id='resp${i}' placeholder='أدخل الرد'></textarea>
+        <button onclick='reply(${i})'>رد</button>
+        <button onclick='deleteComplaint(${i})'>حذف</button>
+      </div>`).join("");
+    }
+
+    function reply(i){
+      let text=document.getElementById("resp"+i).value.trim();
+      if(!text) return alert("الرجاء إدخال الرد");
+      complaints[i].response=text;
+      localStorage.setItem("complaints",JSON.stringify(complaints));
+      renderAdmin();
+      alert("✅ تم إرسال الرد");
+    }
+    function deleteComplaint(i){
+      if(confirm("هل أنت متأكد من الحذف؟")){
+        complaints.splice(i,1);
+        localStorage.setItem("complaints",JSON.stringify(complaints));
+        renderAdmin();
+      }
+    }
+
+    // كلمة سر الشكاوي
+    function showComplaintsLogin(){
+      document.querySelectorAll('.page,.login-page').forEach(p=>p.style.display='none');
+      document.getElementById("complaintsLogin").style.display='block';
+      document.getElementById("backBtn").style.display="flex";
+    }
+    function checkComplaintsPass(){
+      let error = document.getElementById("complaintsError");
+      if(document.getElementById("complaintsPass").value==="00000"){
+        showPage("complaintsPage");
+        error.style.display="none";
+      } else {
+        error.style.display="block";
+        setTimeout(()=> error.style.display="none",2000);
+      }
+    }
+
+    // كلمة سر المدير
+    function showAdminLogin(){
+      document.querySelectorAll('.page,.login-page').forEach(p=>p.style.display='none');
+      document.getElementById("adminLoginPage").style.display='block';
+      document.getElementById("backBtn").style.display="flex";
+    }
+    function checkAdminPassword(){
+      let error = document.getElementById("adminError");
+      if(document.getElementById("adminPassword").value==="00000"){
+        showPage("adminPage");
+        error.style.display="none";
+      } else {
+        error.style.display="block";
+        setTimeout(()=> error.style.display="none",2000);
+      }
+    }
+
+    // زر الرجوع
+    document.getElementById("backBtn").onclick=()=>showPage("homePage");
+
+    // تبديل الثيم
+    document.getElementById("themeToggle").onclick=()=>{
+      document.body.classList.toggle("dark");
+    };
+  </script>
+</body>
+</html>
